@@ -14,10 +14,17 @@ public class Appointment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long appointmentId;
 
-    private Long patientId;
-    private Long doctorId;
+
     private Date appointmentDate;
     private String status;
     private String reason;
+
+    @JoinColumn(name = "patient_id")
+    @ManyToOne
+    private Patient patient;
+
+    @JoinColumn(name="doctor_id")
+    @ManyToOne
+    private Doctor doctor;
 
 }

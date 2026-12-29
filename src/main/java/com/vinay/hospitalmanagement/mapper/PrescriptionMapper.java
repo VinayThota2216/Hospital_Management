@@ -5,16 +5,18 @@ import com.vinay.hospitalmanagement.dto.AppointmentResponse;
 import com.vinay.hospitalmanagement.dto.PrescriptionRequest;
 import com.vinay.hospitalmanagement.dto.PrescriptionResponse;
 import com.vinay.hospitalmanagement.entity.Appointment;
+import com.vinay.hospitalmanagement.entity.Doctor;
+import com.vinay.hospitalmanagement.entity.Patient;
 import com.vinay.hospitalmanagement.entity.Prescription;
 
 public class PrescriptionMapper {
-    public static Prescription prescriptionRequestToEntity(PrescriptionRequest prescriptionRequest){
+    public static Prescription prescriptionRequestToEntity(PrescriptionRequest prescriptionRequest, Doctor doctor, Patient patient) {
 
         Prescription prescription = new Prescription();
 
-        prescription.setDoctorId(prescriptionRequest.getDoctorId());
+        prescription.setDoctor(doctor);
         prescription.setMedicineDetails(prescriptionRequest.getMedicineDetails());
-        prescription.setPatientId(prescriptionRequest.getPatientId());
+        prescription.setPatient(patient);
         prescription.setPrescriptionDate(prescriptionRequest.getPrescriptionDate());
 
         return prescription;
@@ -25,9 +27,9 @@ public class PrescriptionMapper {
         PrescriptionResponse prescriptionResponse = new PrescriptionResponse();
 
         prescriptionResponse.setPrescriptionId(prescription.getPrescriptionId());
-        prescriptionResponse.setDoctorId(prescription.getDoctorId());
+        prescriptionResponse.setDoctorId(prescription.getDoctor().getDoctorId());
         prescriptionResponse.setPrescriptionDate(prescription.getPrescriptionDate());
-        prescriptionResponse.setPatientId(prescription.getPatientId());
+        prescriptionResponse.setPatientId(prescription.getPatient().getPatientId());
         prescriptionResponse.setMedicineDetails(prescription.getMedicineDetails());
 
         return prescriptionResponse;

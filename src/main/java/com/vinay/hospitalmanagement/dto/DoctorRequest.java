@@ -5,6 +5,7 @@ import lombok.Data;
 @Data
 public class DoctorRequest {
 
+    private Long departmentId;
     private String doctorName;
     private String email;
     private String mobileNumber;

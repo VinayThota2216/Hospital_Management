@@ -3,6 +3,8 @@ package com.vinay.hospitalmanagement.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.util.List;
+
 @Entity
 @Data
 @Table(name = "department")
@@ -14,5 +16,9 @@ public class Department {
 
     private String departmentName;
     private String description;
+
+    @OneToMany(mappedBy = "department")
+    private List<Doctor> doctors;
+
 
 }

@@ -29,7 +29,7 @@ public class PrescriptionController {
         return prescriptionService.update(prescriptionId,prescriptionRequest);
     }
 
-    @GetMapping("/deletePrescription/{prescriptionId}")
+    @DeleteMapping("/deletePrescription/{prescriptionId}")
     public PrescriptionResponse deletePrescription(@PathVariable Long prescriptionId){
         return prescriptionService.delete(prescriptionId);
     }

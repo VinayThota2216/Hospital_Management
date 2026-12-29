@@ -2,10 +2,16 @@ package com.vinay.hospitalmanagement.service;
 
 import com.vinay.hospitalmanagement.dto.MedicalRecordRequest;
 import com.vinay.hospitalmanagement.dto.MedicalRecordResponse;
+import com.vinay.hospitalmanagement.entity.Doctor;
 import com.vinay.hospitalmanagement.entity.MedicalRecord;
+import com.vinay.hospitalmanagement.entity.Patient;
+import com.vinay.hospitalmanagement.exception.DoctorNotFoundException;
 import com.vinay.hospitalmanagement.exception.MedicalRecordNotFoundException;
+import com.vinay.hospitalmanagement.exception.PatientNotFoundException;
 import com.vinay.hospitalmanagement.mapper.MedicalRecordMapper;
+import com.vinay.hospitalmanagement.repository.DoctorRepository;
 import com.vinay.hospitalmanagement.repository.MedicalRecordRepository;
+import com.vinay.hospitalmanagement.repository.PatientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,10 +22,28 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
 
     @Autowired
     private MedicalRecordRepository medicalRecordRepository;
+    @Autowired
+    private DoctorRepository doctorRepository;
+    @Autowired
+    private PatientRepository patientRepository;
 
     public MedicalRecordResponse create(MedicalRecordRequest medicalRecordRequest){
 
-        MedicalRecord medicalRecord= MedicalRecordMapper.medicalRecordRequestToEntity(medicalRecordRequest);
+        Optional<Patient> patient=patientRepository.findById(medicalRecordRequest.getPatientId());
+        if(patient.isEmpty()){
+            throw new PatientNotFoundException("Patient not found");
+        }
+
+        Optional<Doctor> doctor=doctorRepository.findById(medicalRecordRequest.getDoctorId());
+
+        if(doctor.isEmpty()){
+            throw new DoctorNotFoundException("Doctor not found");
+        }
+
+        Patient patientEntity=patient.get();
+        Doctor doctorEntity=doctor.get();
+
+        MedicalRecord medicalRecord= MedicalRecordMapper.medicalRecordRequestToEntity(medicalRecordRequest,doctorEntity,patientEntity);
 
         return MedicalRecordMapper.medicalRecordEntityToResponse(medicalRecordRepository.save(medicalRecord));
 
@@ -33,10 +57,21 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
             throw new MedicalRecordNotFoundException("Record not found");
         }
 
+        Optional<Patient> patient=patientRepository.findById(medicalRecordRequest.getPatientId());
+        if(patient.isEmpty()){
+            throw new PatientNotFoundException("Patient not found");
+        }
+
+        Optional<Doctor> doctor=doctorRepository.findById(medicalRecordRequest.getDoctorId());
+        if(doctor.isEmpty()){
+            throw new DoctorNotFoundException("Doctor not found");
+        }
+
+
         MedicalRecord medicalRecordEntity = medicalRecord.get();
 
-        medicalRecordEntity.setDoctorId(medicalRecordRequest.getDoctorId());
-        medicalRecordEntity.setPatientId(medicalRecordRequest.getPatientId());
+        medicalRecordEntity.setDoctor(doctor.get());
+        medicalRecordEntity.setPatient(patient.get());
         medicalRecordEntity.setTreatment(medicalRecordRequest.getTreatment());
         medicalRecordEntity.setDiagnosis(medicalRecordRequest.getDiagnosis());
         medicalRecordEntity.setRecordDate(medicalRecordRequest.getRecordDate());

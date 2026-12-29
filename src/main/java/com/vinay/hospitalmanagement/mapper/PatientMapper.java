@@ -15,7 +15,7 @@ public class PatientMapper {
         patient.setFirstName(patientRequest.getFirstName());
         patient.setLastName(patientRequest.getLastName());
         patient.setGender(patientRequest.getGender());
-        patient.setMobileNumber(String.valueOf(patientRequest.getMobileNumber()));
+        patient.setMobileNumber(patientRequest.getMobileNumber());
         patient.setEmail(patientRequest.getEmail());
         patient.setAge(patientRequest.getAge());
         patient.setCity(patientRequest.getCity());

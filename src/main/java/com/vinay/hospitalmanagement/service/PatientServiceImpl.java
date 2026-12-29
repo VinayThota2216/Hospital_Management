@@ -16,25 +16,20 @@ import java.util.Optional;
 public class PatientServiceImpl implements PatientService {
 
     @Autowired
-    private PatientRepository patientRepository;
+    private  PatientRepository patientRepository;
 
     public PatientResponse create(PatientRequest patientRequest) {
 
-        try {
-            Optional<Patient> patient = patientRepository.findByFirstNameAndLastName(patientRequest.getFirstName(), patientRequest.getLastName());
+        Optional<Patient> patient = patientRepository.findByFirstNameAndLastName(patientRequest.getFirstName(), patientRequest.getLastName());
 
-            if (patient.isPresent()) {
-                throw new PatientAlreadyExistsException("Patient already exists with this " + patientRequest.getFirstName() + "  " + patientRequest.getLastName());
-            }
-
-
-            Patient patientEntity = PatientMapper.patientRequestToEntity(patientRequest);
-
-            return PatientMapper.patientEntityToResponse(patientRepository.save(patientEntity));
+        if (patient.isPresent()) {
+            throw new PatientAlreadyExistsException("Patient already exists with this " + patientRequest.getFirstName() + " " + patientRequest.getLastName());
         }
-        catch (PatientAlreadyExistsException e) {
-            throw new RuntimeException(e.getMessage(),e);
-        }
+
+        Patient patientEntity = PatientMapper.patientRequestToEntity(patientRequest);
+
+        return PatientMapper.patientEntityToResponse(patientRepository.save(patientEntity));
+
     }
 
     public PatientResponse update(Long patientId,PatientRequest patientRequest) {

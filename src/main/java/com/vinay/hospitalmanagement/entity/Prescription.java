@@ -14,8 +14,16 @@ public class Prescription {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long prescriptionId;
 
-    private Long patientId;
-    private Long doctorId;
+
     private String medicineDetails;
     private Date prescriptionDate;
+
+    @JoinColumn(name = "patient_id")
+    @ManyToOne
+    Patient patient;
+
+
+    @ManyToOne
+    @JoinColumn(name = "doctor_id")
+    private Doctor doctor;
 }

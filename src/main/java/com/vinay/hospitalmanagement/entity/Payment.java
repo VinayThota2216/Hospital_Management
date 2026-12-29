@@ -12,9 +12,14 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long paymentId;
 
-    private Long billId;
+
     private double amount;
     private String paymentMethod;
     private String paymentStatus;
+
+    @JoinColumn(name = "bill_id")
+    @ManyToOne
+    private Billing billing;
+
 
 }

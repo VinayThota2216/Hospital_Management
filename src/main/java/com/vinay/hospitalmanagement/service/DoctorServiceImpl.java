@@ -9,9 +9,13 @@ import com.vinay.hospitalmanagement.mapper.DoctorMapper;
 import com.vinay.hospitalmanagement.repository.DoctorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.vinay.hospitalmanagement.entity.Department;
+import com.vinay.hospitalmanagement.exception.DepartmentNotFoundException;
+import com.vinay.hospitalmanagement.repository.DepartmentRepository;
 
 import javax.swing.text.html.Option;
 import java.util.Optional;
+
 
 @Service
 public class DoctorServiceImpl implements DoctorService {
@@ -19,24 +23,31 @@ public class DoctorServiceImpl implements DoctorService {
     @Autowired
     private DoctorRepository doctorRepository;
 
+    @Autowired
+    private DepartmentRepository departmentRepository;
+
     public DoctorResponse create(DoctorRequest doctorRequest){
 
-        try {
-            Optional<Doctor> doctor = doctorRepository.findByDoctorName(doctorRequest.getDoctorName());
 
-            if(doctor.isPresent()){
-                throw new DoctorAlreadyExistsException("Doctor already exists with this"+doctorRequest.getDoctorName());
-            }
+        Optional<Doctor> doctor = doctorRepository.findByDoctorName(doctorRequest.getDoctorName());
 
-
-            Doctor doctorEntity = DoctorMapper.doctorRequestToEntity(doctorRequest);
-
-            return DoctorMapper.doctorEntityToResponse(doctorRepository.save(doctorEntity));
-
+        if (doctor.isPresent()) {
+            throw new DoctorAlreadyExistsException("Doctor already exists with this name: " + doctorRequest.getDoctorName());
         }
-        catch (DoctorAlreadyExistsException e){
-            throw new RuntimeException(e.getMessage(),e);
+
+        Optional<Department> department = departmentRepository.findById(doctorRequest.getDepartmentId());
+
+        if (department.isEmpty()) {
+            throw new DepartmentNotFoundException("Department not found");
         }
+
+        Department departmentEntity = department.get();
+
+        Doctor doctorEntity = DoctorMapper.doctorRequestToEntity(doctorRequest, departmentEntity);
+
+        Doctor savedDoctor = doctorRepository.save(doctorEntity);
+
+        return DoctorMapper.doctorEntityToResponse(savedDoctor);
 
     }
 
@@ -47,13 +58,21 @@ public class DoctorServiceImpl implements DoctorService {
         if (doctor.isEmpty()){
             throw new DoctorNotFoundException("Doctor not found");
         }
+        Optional<Department> department = departmentRepository.findById(doctorRequest.getDepartmentId());
+
+        if (department.isEmpty()){
+            throw new DepartmentNotFoundException("Department not found");
+        }
+
 
         Doctor doctorEntity = doctor.get();
+        Department departmentEntity = department.get();
 
         doctorEntity.setMobileNumber(doctorRequest.getMobileNumber());
         doctorEntity.setSpecialization(doctorRequest.getSpecialization());
         doctorEntity.setEmail(doctorRequest.getEmail());
         doctorEntity.setDoctorName(doctorRequest.getDoctorName());
+        doctorEntity.setDepartment(departmentEntity);
 
         return DoctorMapper.doctorEntityToResponse(doctorRepository.save(doctorEntity));
     }

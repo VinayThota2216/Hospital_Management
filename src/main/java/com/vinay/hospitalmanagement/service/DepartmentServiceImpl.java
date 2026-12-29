@@ -20,22 +20,16 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     public DepartmentResponse create(DepartmentRequest departmentRequest){
 
-        try {
+        Optional<Department> department = departmentRepository.findByDepartmentName(departmentRequest.getDepartmentName());
 
-
-            Optional<Department> department = departmentRepository.findByDeptName(departmentRequest.getDepartmentName());
-
-            if (department.isPresent()) {
-                throw new DepartmentAlreadyExistsException("Department already exists with this" + departmentRequest.getDepartmentName());
-            }
-
-            Department departmentEntity = DepartmentMapper.departmentRequestToEntity(departmentRequest);
-
-            return DepartmentMapper.departmentEntityToResponse(departmentRepository.save(departmentEntity));
+        if (department.isPresent()) {
+            throw new DepartmentAlreadyExistsException("Department already exists with this" + departmentRequest.getDepartmentName());
         }
-        catch (DepartmentAlreadyExistsException e) {
-            throw new RuntimeException(e.getMessage(),e);
-        }
+
+        Department departmentEntity = DepartmentMapper.departmentRequestToEntity(departmentRequest);
+
+        return DepartmentMapper.departmentEntityToResponse(departmentRepository.save(departmentEntity));
+
     }
 
     public DepartmentResponse update(Long departmentId,DepartmentRequest departmentRequest){
